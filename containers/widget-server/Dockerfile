@@ -1,4 +1,4 @@
-FROM nginx:1.31.9-alpine-perl@sha256:8119562e5eb324de4c7c48cc062598a4c4692f9f45d5421e0dd7fcdc825dae25
+FROM nginx:1.31.10-alpine-perl@sha256:657ad086276f94adb66bfd17d26331abc2170adc68c8feec852ba6e7e85ce60d
 
 # Install envsubst
 RUN apk add --no-cache gettext
