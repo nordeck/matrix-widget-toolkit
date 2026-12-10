@@ -1946,6 +1946,35 @@ describe('WidgetApiImpl', () => {
       );
     });
 
+    it('should run more than two parallel OIDC token requests one after another', async () => {
+      const token = {
+        access_token: 'my-token',
+        expires_in: 60,
+        matrix_server_name: 'https://home-server',
+        token_type: 'Bearer',
+      };
+
+      matrixWidgetApi.requestOpenIDConnectToken
+        .mockRejectedValueOnce(new Error('Rejected'))
+        .mockResolvedValue(token);
+
+      const results = await Promise.allSettled([
+        widgetApi.requestOpenIDConnectToken(),
+        widgetApi.requestOpenIDConnectToken(),
+        widgetApi.requestOpenIDConnectToken(),
+      ]);
+
+      expect(results.map((r) => r.status)).toEqual([
+        'rejected',
+        'fulfilled',
+        'fulfilled',
+      ]);
+      // The third request uses the token cached by the second one.
+      expect(matrixWidgetApi.requestOpenIDConnectToken).toHaveBeenCalledTimes(
+        2,
+      );
+    });
+
     it('should cache OIDC token', async () => {
       const token = {
         access_token: 'my-token',
