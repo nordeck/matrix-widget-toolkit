@@ -143,9 +143,10 @@ export type WidgetId = {
 export function parseWidgetId(widgetId: string): WidgetId {
   // TODO: Is this whole parsing still working for user widgets?
   const mainWidgetId = decodeURIComponent(widgetId).replace(/^modal_/, '');
-  const roomId = mainWidgetId.indexOf('_')
-    ? decodeURIComponent(mainWidgetId.split('_')[0])
-    : undefined;
+  const roomId =
+    mainWidgetId.indexOf('_') > 0
+      ? decodeURIComponent(mainWidgetId.split('_')[0])
+      : undefined;
   const creator =
     (mainWidgetId.match(/_/g) || []).length > 1
       ? decodeURIComponent(mainWidgetId.split('_')[1])
