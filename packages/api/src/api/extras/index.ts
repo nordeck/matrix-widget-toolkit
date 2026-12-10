@@ -26,6 +26,7 @@ export {
   getContent,
   getOriginalEventId,
   getRoomMemberDisplayName,
+  getRoomMemberDisplayNames,
   hasActionPower,
   hasRoomEventPower,
   hasStateEventPower,
