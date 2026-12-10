@@ -49,7 +49,10 @@ export {
 
 export { equalsSet, isDefined, subtractSet, unique } from './utils';
 
-export { getRoomMemberDisplayName } from './displayName';
+export {
+  getRoomMemberDisplayName,
+  getRoomMemberDisplayNames,
+} from './displayName';
 export { compareOriginServerTS } from './originServerTs';
 export { ROOM_EVENT_REDACTION, isValidRedactionEvent } from './redactions';
 export type { Redaction, RedactionRoomEvent } from './redactions';

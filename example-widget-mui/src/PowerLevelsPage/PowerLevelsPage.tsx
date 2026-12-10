@@ -15,7 +15,7 @@
  */
 
 import {
-  getRoomMemberDisplayName,
+  getRoomMemberDisplayNames,
   hasActionPower,
   hasRoomEventPower,
   hasStateEventPower,
@@ -183,6 +183,7 @@ export const PowerLevelsView = (): ReactElement => {
   const allMembers = roomMembersData
     ? selectAllRoomMembers(roomMembersData)
     : [];
+  const displayNames = getRoomMemberDisplayNames(allMembers);
 
   if (selectedMember === undefined) {
     return <Box>Loading...</Box>;
@@ -220,7 +221,7 @@ export const PowerLevelsView = (): ReactElement => {
           >
             {allMembers.map((member) => (
               <MenuItem key={member.state_key} value={member.state_key}>
-                {getRoomMemberDisplayName(member, allMembers)}
+                {displayNames.get(member.state_key)}
                 {member.state_key === widgetApi.widgetParameters.userId && (
                   <Chip label="You" sx={{ ml: 1 }} size="small" />
                 )}
