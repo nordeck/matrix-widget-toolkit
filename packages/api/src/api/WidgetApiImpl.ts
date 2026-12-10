@@ -25,6 +25,7 @@ import {
 import {
   Capability,
   CurrentApiVersions,
+  EventDirection,
   IDownloadFileActionFromWidgetResponseData,
   IGetMediaConfigActionFromWidgetResponseData,
   IModalWidgetCreateData,
@@ -552,8 +553,24 @@ export class WidgetApiImpl implements WidgetApi {
       stickyDurationMs,
     }: { roomId?: string; stickyDurationMs?: number } = {},
   ): Promise<RoomEvent<T>> {
+    const msgtype = (content as { msgtype?: unknown } | undefined)?.msgtype;
+    // The client only forwards the sent event to the widget if the widget is
+    // allowed to receive it. Otherwise waiting for it would never finish.
+    const canReceiveEvent = this.canReceiveRoomEvent(
+      eventType,
+      typeof msgtype === 'string' ? msgtype : undefined,
+      roomId ?? this.widgetParameters.roomId,
+    );
+    const ownUserId = this.widgetParameters.userId;
+
+    if (!canReceiveEvent && ownUserId === undefined) {
+      throw new Error('Own user ID is undefined');
+    }
+
     const subject = new ReplaySubject<CustomEvent<IWidgetApiRequest>>();
-    const subscription = this.events$.subscribe((e) => subject.next(e));
+    const subscription = canReceiveEvent
+      ? this.events$.subscribe((e) => subject.next(e))
+      : undefined;
 
     try {
       const { event_id, room_id } = await this.matrixWidgetApi.sendRoomEvent(
@@ -563,8 +580,22 @@ export class WidgetApiImpl implements WidgetApi {
         undefined,
         stickyDurationMs,
       );
-      // TODO: Why do we even return the event, not just the event id, we never
-      // need it.
+
+      if (!canReceiveEvent) {
+        if (event_id === undefined) {
+          throw new Error('Send room event did not return an event ID');
+        }
+
+        return {
+          type: eventType,
+          sender: ownUserId as string,
+          event_id,
+          room_id,
+          origin_server_ts: Date.now(),
+          content,
+        };
+      }
+
       const event = await firstValueFrom(
         subject.pipe(
           filter((event) => {
@@ -580,8 +611,43 @@ export class WidgetApiImpl implements WidgetApi {
       );
       return event;
     } finally {
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     }
+  }
+
+  /**
+   * Check whether the client forwards a room event with the given type to the
+   * widget, using the same rules as the client.
+   *
+   * @param eventType - The type of the room event.
+   * @param msgtype - The `msgtype` of the content, if any.
+   * @param roomId - The room the event is sent to.
+   */
+  private canReceiveRoomEvent(
+    eventType: string,
+    msgtype: string | undefined,
+    roomId: string | undefined,
+  ): boolean {
+    const canReceive =
+      this.hasCapabilities([
+        WidgetEventCapability.forRoomEvent(EventDirection.Receive, eventType),
+      ]) ||
+      (eventType === 'm.room.message' &&
+        msgtype !== undefined &&
+        this.hasCapabilities([
+          WidgetEventCapability.forRoomMessageEvent(
+            EventDirection.Receive,
+            msgtype,
+          ),
+        ]));
+
+    const canUseRoom =
+      roomId === undefined ||
+      roomId === this.widgetParameters.roomId ||
+      this.hasCapabilities([`org.matrix.msc2762.timeline:${roomId}`]) ||
+      this.hasCapabilities(['org.matrix.msc2762.timeline:*']);
+
+    return canReceive && canUseRoom;
   }
 
   /** {@inheritDoc WidgetApi.sendDelayedRoomEvent} */
