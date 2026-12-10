@@ -133,10 +133,11 @@ export class WidgetApiImpl implements WidgetApi {
   }
 
   private widgetConfig: WidgetConfig<IWidgetApiRequestData> | undefined;
-  private outstandingCapabilitiesRequest: Promise<void> | undefined;
-  private outstandingOpenIDConnectTokenRequest:
-    | Promise<IOpenIDCredentials>
-    | undefined;
+  // Requests are chained so that only one runs at a time, independent of how
+  // many callers are waiting.
+  private capabilitiesRequestQueue: Promise<void> = Promise.resolve();
+  private openIDConnectTokenRequestQueue: Promise<IOpenIDCredentials | void> =
+    Promise.resolve();
   private cachedOpenIdToken:
     | { openIdToken: IOpenIDCredentials; expiresAt: number }
     | undefined;
@@ -292,27 +293,18 @@ export class WidgetApiImpl implements WidgetApi {
   async requestCapabilities(
     capabilities: Array<WidgetEventCapability | Capability>,
   ): Promise<void> {
-    if (this.outstandingCapabilitiesRequest) {
-      // Avoid starting two capabilities requests in parallel. This can lead to
-      // undefined behavior like batching them into one request. This can get
-      // the response of this call to become different that what a users might
-      // expect.
-      // If one already exists, wait for it to finish first:
-      try {
-        await this.outstandingCapabilitiesRequest;
-      } catch {
-        // Ignore errors from other executions
-      }
-    }
+    // Avoid starting two capabilities requests in parallel. This can lead to
+    // undefined behavior like batching them into one request. This can get
+    // the response of this call to become different that what a users might
+    // expect.
+    // Errors of previous requests are ignored, they are reported to their own
+    // callers.
+    const request = this.capabilitiesRequestQueue
+      .catch(() => {})
+      .then(() => this.requestCapabilitiesInternal(capabilities));
+    this.capabilitiesRequestQueue = request;
 
-    try {
-      this.outstandingCapabilitiesRequest =
-        this.requestCapabilitiesInternal(capabilities);
-
-      await this.outstandingCapabilitiesRequest;
-    } finally {
-      this.outstandingCapabilitiesRequest = undefined;
-    }
+    return await request;
   }
 
   private async requestCapabilitiesInternal(
@@ -782,29 +774,18 @@ export class WidgetApiImpl implements WidgetApi {
 
   /** {@inheritdoc WidgetApi.requestOpenIDConnectToken} */
   async requestOpenIDConnectToken(): Promise<IOpenIDCredentials> {
-    if (this.outstandingOpenIDConnectTokenRequest) {
-      // Avoid starting two OIDC token requests in parallel. This can lead to
-      // two dialogs being open in parallel and annoys the user and can get
-      // the response of this call to become different that what a users might
-      // expect (not saving the "remember choice" option).
-      // If one already exists, wait for it to finish first, but ignore the
-      // result. In the best case we can just use the cached result in the next
-      // call.
-      try {
-        await this.outstandingOpenIDConnectTokenRequest;
-      } catch {
-        // Ignore errors from other executions
-      }
-    }
+    // Avoid starting two OIDC token requests in parallel. This can lead to
+    // two dialogs being open in parallel and annoys the user and can get
+    // the response of this call to become different that what a users might
+    // expect (not saving the "remember choice" option).
+    // Requests wait for the previous one to finish. In the best case the
+    // cached result of the previous request is used.
+    const request = this.openIDConnectTokenRequestQueue
+      .catch(() => {})
+      .then(() => this.requestOpenIDConnectTokenInternal());
+    this.openIDConnectTokenRequestQueue = request;
 
-    try {
-      this.outstandingOpenIDConnectTokenRequest =
-        this.requestOpenIDConnectTokenInternal();
-
-      return await this.outstandingOpenIDConnectTokenRequest;
-    } finally {
-      this.outstandingOpenIDConnectTokenRequest = undefined;
-    }
+    return await request;
   }
 
   private async requestOpenIDConnectTokenInternal(): Promise<IOpenIDCredentials> {
