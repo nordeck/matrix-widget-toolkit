@@ -1448,6 +1448,87 @@ describe('WidgetApiImpl', () => {
   });
 
   describe('sendRoomEvent', () => {
+    beforeEach(() => {
+      matrixWidgetApi.hasCapability.mockReturnValue(true);
+    });
+
+    it('should not wait for the event if it can not be received', async () => {
+      matrixWidgetApi.hasCapability.mockReturnValue(false);
+      matrixWidgetApi.sendRoomEvent.mockResolvedValue({
+        room_id: '!current-room:example.com',
+        event_id: '$event-id',
+      });
+
+      await expect(
+        widgetApi.sendRoomEvent('com.example.test', { hello: 'world' }),
+      ).resolves.toEqual({
+        type: 'com.example.test',
+        sender: '@my-user-id:example.com',
+        event_id: '$event-id',
+        room_id: '!current-room:example.com',
+        origin_server_ts: expect.any(Number),
+        content: { hello: 'world' },
+      });
+      expect(matrixWidgetApi.on).not.toHaveBeenCalledWith(
+        'action:send_event',
+        expect.any(Function),
+      );
+    });
+
+    it('should wait for a message event if only its msgtype can be received', async () => {
+      matrixWidgetApi.hasCapability.mockImplementation(
+        (capability) =>
+          capability ===
+          'org.matrix.msc2762.receive.event:m.room.message#m.text',
+      );
+
+      expect(
+        widgetApi['canReceiveRoomEvent'](
+          'm.room.message',
+          'm.text',
+          '!current-room:example.com',
+        ),
+      ).toBe(true);
+      expect(
+        widgetApi['canReceiveRoomEvent'](
+          'm.room.message',
+          'm.notice',
+          '!current-room:example.com',
+        ),
+      ).toBe(false);
+    });
+
+    it('should only wait for events in other rooms with a timeline capability', async () => {
+      matrixWidgetApi.hasCapability.mockImplementation(
+        (capability) =>
+          capability === 'org.matrix.msc2762.receive.event:com.example.test' ||
+          capability ===
+            'org.matrix.msc2762.timeline:!another-room:example.com',
+      );
+
+      expect(
+        widgetApi['canReceiveRoomEvent'](
+          'com.example.test',
+          undefined,
+          '!another-room:example.com',
+        ),
+      ).toBe(true);
+      expect(
+        widgetApi['canReceiveRoomEvent'](
+          'com.example.test',
+          undefined,
+          '!third-room:example.com',
+        ),
+      ).toBe(false);
+      expect(
+        widgetApi['canReceiveRoomEvent'](
+          'com.example.test',
+          undefined,
+          '!current-room:example.com',
+        ),
+      ).toBe(true);
+    });
+
     it('should send room event', async () => {
       const preventDefault = vi.fn();
       const roomEvent = { hello: 'world' };
