@@ -12,6 +12,7 @@ import { EventWithRelatesTo } from '@matrix-widget-toolkit/events';
 import { getContent } from '@matrix-widget-toolkit/events';
 import { getOriginalEventId } from '@matrix-widget-toolkit/events';
 import { getRoomMemberDisplayName } from '@matrix-widget-toolkit/events';
+import { getRoomMemberDisplayNames } from '@matrix-widget-toolkit/events';
 import { hasActionPower } from '@matrix-widget-toolkit/events';
 import { hasRoomEventPower } from '@matrix-widget-toolkit/events';
 import { hasStateEventPower } from '@matrix-widget-toolkit/events';
@@ -96,6 +97,8 @@ export { getContent }
 export { getOriginalEventId }
 
 export { getRoomMemberDisplayName }
+
+export { getRoomMemberDisplayNames }
 
 export { hasActionPower }
 

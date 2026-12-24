@@ -31,6 +31,9 @@ export function getOriginalEventId<T>(event: RoomEventOrNewContent<T>): string;
 export function getRoomMemberDisplayName(member: StateEvent<RoomMemberStateEventContent>, allRoomMembers?: StateEvent<RoomMemberStateEventContent>[]): string;
 
 // @public
+export function getRoomMemberDisplayNames(allRoomMembers: StateEvent<RoomMemberStateEventContent>[]): Map<string, string>;
+
+// @public
 export function hasActionPower(powerLevelStateEvent: PowerLevelsStateEvent | undefined, createRoomStateEvent: StateEvent<StateEventCreateContent> | undefined, userId: string | undefined, action: PowerLevelsActions): boolean;
 
 // @public

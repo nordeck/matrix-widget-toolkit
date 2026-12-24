@@ -59,3 +59,53 @@ export function getRoomMemberDisplayName(
     return `${member.content.displayname} (${member.state_key})`;
   }
 }
+
+/**
+ * Generate unique display names for all members of a room in a single pass.
+ * Gives the same result as calling {@link getRoomMemberDisplayName} for each
+ * member, without comparing every member with every other member.
+ *
+ * @param allRoomMembers - a list of all members of a single room.
+ * @returns a map from user id to the display name that is unique in the room.
+ */
+export function getRoomMemberDisplayNames(
+  allRoomMembers: StateEvent<RoomMemberStateEventContent>[],
+): Map<string, string> {
+  const userIdsByDisplayName = new Map<string, Set<string>>();
+
+  for (const m of allRoomMembers) {
+    const { displayname, membership } = m.content;
+
+    if (
+      typeof displayname === 'string' &&
+      (membership === 'join' || membership === 'invite')
+    ) {
+      const userIds = userIdsByDisplayName.get(displayname) ?? new Set();
+      userIds.add(m.state_key);
+      userIdsByDisplayName.set(displayname, userIds);
+    }
+  }
+
+  const displayNames = new Map<string, string>();
+
+  for (const m of allRoomMembers) {
+    const { displayname } = m.content;
+
+    if (typeof displayname !== 'string') {
+      displayNames.set(m.state_key, m.state_key);
+      continue;
+    }
+
+    const userIds = userIdsByDisplayName.get(displayname);
+    const hasDuplicateDisplayName = userIds
+      ? userIds.size > 1 || !userIds.has(m.state_key)
+      : false;
+
+    displayNames.set(
+      m.state_key,
+      hasDuplicateDisplayName ? `${displayname} (${m.state_key})` : displayname,
+    );
+  }
+
+  return displayNames;
+}

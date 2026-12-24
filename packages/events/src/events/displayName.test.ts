@@ -15,7 +15,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { getRoomMemberDisplayName } from './displayName';
+import {
+  getRoomMemberDisplayName,
+  getRoomMemberDisplayNames,
+} from './displayName';
 import { MembershipState, RoomMemberStateEventContent } from './roomMember';
 import { StateEvent } from './types';
 
@@ -102,5 +105,27 @@ describe('getRoomMemberDisplayName', () => {
         ],
       ),
     ).toEqual('My User');
+  });
+});
+
+describe('getRoomMemberDisplayNames', () => {
+  it('should match getRoomMemberDisplayName for every member', () => {
+    const members = [
+      createRoomMember('@no-name:matrix.to'),
+      createRoomMember('@unique:matrix.to', 'Unique'),
+      createRoomMember('@joined:matrix.to', 'Same', 'join'),
+      createRoomMember('@invited:matrix.to', 'Same', 'invite'),
+      createRoomMember('@left:matrix.to', 'Left', 'leave'),
+      createRoomMember('@banned:matrix.to', 'Unique', 'ban'),
+    ];
+
+    expect(Object.fromEntries(getRoomMemberDisplayNames(members))).toEqual(
+      Object.fromEntries(
+        members.map((m) => [m.state_key, getRoomMemberDisplayName(m, members)]),
+      ),
+    );
+    expect(getRoomMemberDisplayNames(members).get('@joined:matrix.to')).toEqual(
+      'Same (@joined:matrix.to)',
+    );
   });
 });
