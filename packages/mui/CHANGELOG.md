@@ -1,5 +1,13 @@
 # `@matrix-widget-toolkit/mui`
 
+## 2.2.4
+
+### Patch Changes
+
+- eedcede: Update `i18next` to 27.2.16, `react-i18next` to 18.0.4, `i18next-browser-languagedetector` to 8.3.2 and `i18next-resources-to-backend` to 1.3.1
+- Updated dependencies [83bdb73]
+  - @matrix-widget-toolkit/api@5.2.0
+
 ## 2.2.3
 
 ### Patch Changes

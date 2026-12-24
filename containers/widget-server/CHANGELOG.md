@@ -1,5 +1,12 @@
 # `@matrix-widget-toolkit/widget-server`
 
+## 1.2.6
+
+### Patch Changes
+
+- 30b17d3: Send the `X-Content-Type-Options: nosniff` header for files in `/static` and `/assets`.
+- 9b66646: Bump widget server to nginx 1.31.11
+
 ## 1.2.5
 
 ### Patch Changes

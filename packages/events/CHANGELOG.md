@@ -1,5 +1,15 @@
 # @matrix-widget-toolkit/events
 
+## 1.1.0
+
+### Minor Changes
+
+- 83bdb73: Add `getRoomMemberDisplayNames` to calculate the display names of all room members in a single pass. Calling `getRoomMemberDisplayName` for every member compares every member with every other member, which is slow in large rooms.
+
+### Patch Changes
+
+- 5e31e07: Remove default values from the power levels validation schema. They were never applied because only the validation result is used.
+
 ## 1.0.1
 
 ### Patch Changes

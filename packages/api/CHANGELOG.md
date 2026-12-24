@@ -1,5 +1,17 @@
 # `@matrix-widget-toolkit/api`
 
+## 5.2.0
+
+### Minor Changes
+
+- 83bdb73: Add `getRoomMemberDisplayNames` to calculate the display names of all room members in a single pass. Calling `getRoomMemberDisplayName` for every member compares every member with every other member, which is slow in large rooms.
+
+### Patch Changes
+
+- Updated dependencies [83bdb73]
+- Updated dependencies [5e31e07]
+  - @matrix-widget-toolkit/events@1.1.0
+
 ## 5.1.1
 
 ### Patch Changes
