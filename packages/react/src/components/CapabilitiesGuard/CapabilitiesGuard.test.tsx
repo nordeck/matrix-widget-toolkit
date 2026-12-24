@@ -81,6 +81,29 @@ describe('<CapabilitiesGuard>', () => {
     ]);
   });
 
+  it('should not request capabilities again if the parent rerenders with an equal list', async () => {
+    widgetApi.requestCapabilities.mockResolvedValue();
+
+    const { rerender } = render(
+      <CapabilitiesGuardWithUi>
+        <div>Child</div>
+      </CapabilitiesGuardWithUi>,
+      { wrapper },
+    );
+
+    expect(await screen.findByText('Child')).toBeInTheDocument();
+
+    rerender(
+      <CapabilitiesGuardWithUi>
+        <div>Child after rerender</div>
+      </CapabilitiesGuardWithUi>,
+    );
+
+    expect(screen.getByText('Child after rerender')).toBeInTheDocument();
+    expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+    expect(widgetApi.requestCapabilities).toHaveBeenCalledTimes(1);
+  });
+
   it('should render a loading screen while the capabilities are requested', async () => {
     widgetApi.requestCapabilities.mockReturnValue(
       new Promise(() => {

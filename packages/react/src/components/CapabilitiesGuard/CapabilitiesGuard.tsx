@@ -60,6 +60,11 @@ export function CapabilitiesGuard({
   loadingComponent: LoadingComponent,
 }: CapabilitiesGuardProps): ReactElement {
   const widgetApi = useWidgetApi();
+  // Callers usually pass a new array on every render. Comparing the raw
+  // capabilities avoids requesting them again and unmounting the children.
+  const capabilitiesKey = capabilities
+    .map((c) => (typeof c === 'string' ? c : c.raw))
+    .join('\n');
 
   const {
     loading,
@@ -67,7 +72,7 @@ export function CapabilitiesGuard({
     retry: requestCapabilities,
   } = useAsyncRetry(
     () => widgetApi.requestCapabilities(capabilities),
-    [widgetApi, capabilities],
+    [widgetApi, capabilitiesKey],
   );
 
   if (loading) {
