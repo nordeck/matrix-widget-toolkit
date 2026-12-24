@@ -220,20 +220,20 @@ export const powerLevelsEventSchema = Joi.object<
   // Strictly require to match the power levels event type
   type: Joi.string().equal(STATE_EVENT_POWER_LEVELS).required(),
   content: Joi.object({
-    ban: Joi.number().optional().default(50),
+    ban: Joi.number().optional(),
     events: Joi.object().pattern(Joi.string(), Joi.number()).optional(),
-    events_default: Joi.number().optional().default(0),
-    invite: Joi.number().optional().default(0),
-    kick: Joi.number().optional().default(50),
+    events_default: Joi.number().optional(),
+    invite: Joi.number().optional(),
+    kick: Joi.number().optional(),
     notifications: Joi.object({
-      room: Joi.number().optional().default(50),
+      room: Joi.number().optional(),
     })
       .unknown()
       .optional(),
-    redact: Joi.number().optional().default(50),
-    state_default: Joi.number().optional().default(50),
+    redact: Joi.number().optional(),
+    state_default: Joi.number().optional(),
     users: Joi.object().pattern(Joi.string(), Joi.number()).optional(),
-    users_default: Joi.number().optional().default(0),
+    users_default: Joi.number().optional(),
   })
     .unknown()
     .required(),
