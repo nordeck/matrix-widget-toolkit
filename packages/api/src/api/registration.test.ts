@@ -15,6 +15,7 @@
  */
 
 import { beforeEach, describe, expect, it, Mocked, vi } from 'vitest';
+import { extractWidgetParameters } from './parameters';
 import {
   generateWidgetRegistrationUrl,
   hasWidgetParameters,
@@ -100,6 +101,23 @@ describe('generateWidgetRegistrationUrl', () => {
     expect(url).toEqual(
       'https://example.com/#/?theme=my-theme&matrix_user_id=my-userId&matrix_display_name=my-displayName&matrix_avatar_url=my-avatarUrl&matrix_room_id=my-roomId&matrix_client_id=my-clientId&matrix_client_language=my-clientLanguage&matrix_device_id=my-deviceId&matrix_base_url=my-baseUrl',
     );
+  });
+
+  it('should encode parameter values so they can be read back', () => {
+    mockLocation('https://example.com');
+    const url = generateWidgetRegistrationUrl({
+      widgetParameters: {
+        userId: '@user:example.com',
+        displayName: 'Tom & Jerry #1 50%',
+      },
+    });
+
+    mockLocation(url);
+
+    expect(extractWidgetParameters()).toMatchObject({
+      userId: '@user:example.com',
+      displayName: 'Tom & Jerry #1 50%',
+    });
   });
 
   it('should generate widget registration URL for custom path', () => {

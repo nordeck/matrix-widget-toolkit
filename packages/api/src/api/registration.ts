@@ -42,6 +42,15 @@ export function hasWidgetParameters(widgetApi: WidgetApi): boolean {
 }
 
 /**
+ * Encode a URL parameter key or value. `$` stays unencoded because clients
+ * replace the `$placeholder` variables of the widget URL by plain text
+ * matching.
+ */
+function encodeParameter(value: string): string {
+  return encodeURIComponent(value).replace(/%24/g, '$');
+}
+
+/**
  * Generate a registration URL for the widget based on the current URL and
  * include all widget parameters (and their placeholders).
  * @param options - Options for generating the URL.
@@ -80,7 +89,7 @@ export function generateWidgetRegistrationUrl(
     matrix_base_url:
       widgetParameters?.baseUrl ?? '$org.matrix.msc4039.matrix_base_url',
   })
-    .map(([k, v]) => `${k}=${v}`)
+    .map(([k, v]) => `${encodeParameter(k)}=${encodeParameter(v)}`)
     .join('&');
   const url = new URL(window.location.href);
   if (pathName) {
