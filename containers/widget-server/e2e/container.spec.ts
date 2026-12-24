@@ -46,6 +46,16 @@ test.describe('widget-server', () => {
     expect(response.headers()['x-content-type-options']).toBe('nosniff');
   });
 
+  test('should have X-Content-Type-Options header set for cached assets', async ({
+    request,
+  }) => {
+    const response = await request.get('/assets/asset.js');
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toContain('immutable');
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
+  });
+
   test('should have CSP header set', async ({ request }) => {
     const response = await request.get('');
 
