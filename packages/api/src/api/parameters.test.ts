@@ -156,6 +156,16 @@ describe('parseWidgetId', () => {
     expect(isModal).toEqual(false);
   });
 
+  it('should not read roomId and creator from widgetIds without separator', () => {
+    const { creator, roomId, mainWidgetId, isModal } =
+      parseWidgetId('my-widget');
+
+    expect(creator).toBeUndefined();
+    expect(roomId).toBeUndefined();
+    expect(mainWidgetId).toEqual('my-widget');
+    expect(isModal).toEqual(false);
+  });
+
   it('should handle widgetIds of modals', () => {
     const widgetId =
       'modal_%21aSudgNJFbTpDfSWxzv%253Asynapse.dev.nordeck.systems_%2540oliver.sand.dev%253Asynapse.dev.nordeck.systems_1638808226691';
