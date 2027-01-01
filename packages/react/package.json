@@ -16,7 +16,7 @@
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/node": "22.20.8",
-    "@types/react": "18.3.31",
+    "@types/react": "18.3.33",
     "@vitest/coverage-v8": "5.0.5",
     "typescript": "5.9.3",
     "vite": "8.3.8",
@@ -40,7 +40,7 @@
   "dependencies": {
     "@matrix-widget-toolkit/api": "^5.1.0",
     "matrix-widget-api": "^1.18.0",
-    "react-error-boundary": "^6.1.6",
+    "react-error-boundary": "^6.1.7",
     "react-use": "^17.6.1"
   },
   "peerDependencies": {
